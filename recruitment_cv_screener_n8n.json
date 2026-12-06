@@ -1,0 +1,342 @@
+{
+  "name": "AI Candidate Screening & Shortlisting Engine (Recruitment Agency Demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🤖 AI Candidate Screening Engine (Demo)\n\n### Quick 3-Minute Setup:\n1. **Google Gemini Chat Model**: Select your Google Gemini API credential.\n2. **Log Candidate to Tracker**: Create a Google Sheet from `candidates_tracker_template.csv` and paste its Sheet ID.\n3. **Gmail Draft Nodes**: Connect your Gmail account (used to auto-draft interview invites for 8+/10 candidates).\n\n> 💡 **Loom Demo Tip:** Click **Test workflow**, paste a prospect's live Job Description into the form, upload a PDF CV, and watch the AI score, log, and draft the invite in under 10 seconds.",
+        "height": 260,
+        "width": 620,
+        "color": 4
+      },
+      "id": "rec-demo-0001-4000-8000-000000000001",
+      "name": "Quick Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Candidate Screening Intake",
+        "formDescription": "Paste the role details and upload a candidate CV (PDF) for instant AI evaluation and shortlisting.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Agency Name",
+              "placeholder": "e.g., Apex Tech Recruitment"
+            },
+            {
+              "fieldLabel": "Job Title",
+              "placeholder": "e.g., Senior Full-Stack Engineer",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Description",
+              "fieldType": "textarea",
+              "placeholder": "Paste the full job requirements and must-have skills here...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CV",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Screen Candidate with AI"
+        }
+      },
+      "id": "rec-demo-0002-4000-8000-000000000002",
+      "name": "Candidate Application Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        380
+      ],
+      "webhookId": "recruitment-ai-cv-screener-demo"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "CV",
+        "options": {}
+      },
+      "id": "rec-demo-0003-4000-8000-000000000003",
+      "name": "Extract CV Text (PDF)",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        420,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Evaluate the following candidate CV strictly against the job description.\n\n### JOB TITLE:\n{{ $('Candidate Application Form').item.json['Job Title'] }}\n\n### JOB DESCRIPTION:\n{{ $('Candidate Application Form').item.json['Job Description'] }}\n\n### CANDIDATE CV TEXT:\n{{ $json.text }}",
+        "options": {
+          "systemMessage": "You are a senior executive recruiter at a top-tier agency. Evaluate the candidate CV strictly and objectively against the Job Description.\n\nReturn ONLY a raw, valid JSON object (no markdown, no extra commentary) with the exact keys below:\n{\n  \"candidate_name\": \"Full name extracted from CV\",\n  \"candidate_email\": \"Email extracted from CV or 'Not Provided'\",\n  \"match_score\": 1,\n  \"verdict\": \"Strong Fit | Potential Fit | Reject\",\n  \"strengths\": [\"Short specific strength 1\", \"Short specific strength 2\", \"Short specific strength 3\"],\n  \"red_flags\": [\"Short specific gap or red flag 1\", \"Short specific gap or red flag 2\"],\n  \"next_action\": \"Shortlist for Interview | Keep on File | Polite Rejection\",\n  \"email_subject\": \"Concise personalized email subject\",\n  \"email_body\": \"Warm, concise email draft (max 110 words). If score >= 8, invite them to a 15-minute intro call referencing 1 specific achievement from their CV. If score < 8, write a polite, professional decline email.\"\n}\n\nScoring rubric:\n- 8 to 10 (Strong Fit): Meets almost all must-have skills, relevant years of experience, and clear measurable impact.\n- 5 to 7 (Potential Fit): Meets core basics but misses 1-2 key requirements or seniority level.\n- 1 to 4 (Reject): Wrong domain, severely underqualified, or missing most must-have skills."
+        }
+      },
+      "id": "rec-demo-0004-4000-8000-000000000004",
+      "name": "AI Recruiter Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        680,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "rec-demo-0005-4000-8000-000000000005",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        700,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first()?.json?.output || '').trim();\nconst form = $('Candidate Application Form').item.json;\n\nconst cleaned = raw\n  .replace(/^```(?:json)?\\s*/i, '')\n  .replace(/\\s*```$/i, '')\n  .trim();\n\nlet parsed = null;\ntry {\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  if (match) {\n    try {\n      parsed = JSON.parse(match[0]);\n    } catch (_) {\n      parsed = null;\n    }\n  }\n}\n\nif (!parsed) {\n  parsed = {\n    candidate_name: 'Parse Error - Check Raw Output',\n    candidate_email: 'Not Provided',\n    match_score: 0,\n    verdict: 'Review Manually',\n    strengths: [],\n    red_flags: ['AI output was not valid JSON'],\n    next_action: 'Manual Review',\n    email_subject: 'Application Update',\n    email_body: raw\n  };\n}\n\nconst score = Number(parsed.match_score) || 0;\nconst strengthsText = Array.isArray(parsed.strengths)\n  ? parsed.strengths.map((s) => `• ${s}`).join('\\n')\n  : String(parsed.strengths || '');\nconst redFlagsText = Array.isArray(parsed.red_flags)\n  ? parsed.red_flags.map((r) => `• ${r}`).join('\\n')\n  : String(parsed.red_flags || 'None');\n\nreturn [\n  {\n    json: {\n      date: new Date().toISOString().split('T')[0],\n      agency: form['Agency Name'] || 'Demo Agency',\n      job_title: form['Job Title'] || 'Open Role',\n      candidate_name: parsed.candidate_name || 'Unknown',\n      candidate_email: parsed.candidate_email || 'Not Provided',\n      match_score: score,\n      verdict: parsed.verdict || (score >= 8 ? 'Strong Fit' : score >= 5 ? 'Potential Fit' : 'Reject'),\n      strengths: strengthsText,\n      red_flags: redFlagsText,\n      next_action: parsed.next_action || (score >= 8 ? 'Shortlist for Interview' : 'Review'),\n      email_subject: parsed.email_subject || `Regarding your application for ${form['Job Title'] || 'our open role'}`,\n      email_body: parsed.email_body || ''\n    }\n  }\n];\n"
+      },
+      "id": "rec-demo-0006-4000-8000-000000000006",
+      "name": "Parse & Structure AI Evaluation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PUT_YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidates"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.date }}",
+            "Agency": "={{ $json.agency }}",
+            "Job Title": "={{ $json.job_title }}",
+            "Candidate Name": "={{ $json.candidate_name }}",
+            "Email": "={{ $json.candidate_email }}",
+            "Match Score": "={{ $json.match_score }}",
+            "Verdict": "={{ $json.verdict }}",
+            "Key Strengths": "={{ $json.strengths }}",
+            "Red Flags": "={{ $json.red_flags }}",
+            "Next Action": "={{ $json.next_action }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Date", "displayName": "Date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Agency", "displayName": "Agency", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Job Title", "displayName": "Job Title", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Candidate Name", "displayName": "Candidate Name", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Email", "displayName": "Email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Match Score", "displayName": "Match Score", "required": false, "defaultMatch": false, "display": true, "type": "number", "canBeUsedToMatch": true },
+            { "id": "Verdict", "displayName": "Verdict", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Key Strengths", "displayName": "Key Strengths", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Red Flags", "displayName": "Red Flags", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Next Action", "displayName": "Next Action", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rec-demo-0007-4000-8000-000000000007",
+      "name": "Log Candidate to Tracker (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-shortlist-score",
+              "leftValue": "={{ $('Parse & Structure AI Evaluation').item.json.match_score }}",
+              "rightValue": 8,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "rec-demo-0008-4000-8000-000000000008",
+      "name": "Shortlist Check (Score >= 8)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('Parse & Structure AI Evaluation').item.json.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $('Parse & Structure AI Evaluation').item.json.email_body }}",
+        "options": {
+          "sendTo": "={{ $('Parse & Structure AI Evaluation').item.json.candidate_email }}"
+        }
+      },
+      "id": "rec-demo-0009-4000-8000-000000000009",
+      "name": "Draft Interview Invite (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1820,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('Parse & Structure AI Evaluation').item.json.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $('Parse & Structure AI Evaluation').item.json.email_body }}",
+        "options": {
+          "sendTo": "={{ $('Parse & Structure AI Evaluation').item.json.candidate_email }}"
+        }
+      },
+      "id": "rec-demo-0010-4000-8000-000000000010",
+      "name": "Draft Polite Rejection (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1820,
+        500
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Candidate Application Form": {
+      "main": [
+        [
+          {
+            "node": "Extract CV Text (PDF)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract CV Text (PDF)": {
+      "main": [
+        [
+          {
+            "node": "AI Recruiter Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Recruiter Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Recruiter Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse & Structure AI Evaluation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Structure AI Evaluation": {
+      "main": [
+        [
+          {
+            "node": "Log Candidate to Tracker (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Candidate to Tracker (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Shortlist Check (Score >= 8)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shortlist Check (Score >= 8)": {
+      "main": [
+        [
+          {
+            "node": "Draft Interview Invite (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft Polite Rejection (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
