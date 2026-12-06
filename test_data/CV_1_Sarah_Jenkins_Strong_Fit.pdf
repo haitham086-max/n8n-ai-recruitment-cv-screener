@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1906 >>
+stream
+BT /F2 18 Tf 50 770 Td (SARAH JENKINS) Tj ET
+BT /F1 10 Tf 50 750 Td (London, UK \(British Citizen\) | sarah.jenkins.dev@example.com | +44 7700 900123) Tj ET
+0.5 w 50 736 m 560 736 l S
+BT /F2 12 Tf 50 708 Td (PROFESSIONAL SUMMARY) Tj ET
+BT /F1 10 Tf 50 692 Td (Senior Full-Stack Engineer with 7+ years building high-throughput UK FinTech payment systems.) Tj ET
+BT /F1 10 Tf 50 678 Td (Expert in TypeScript, React, Next.js, Node.js, PostgreSQL, and AWS cloud infrastructure.) Tj ET
+BT /F2 12 Tf 50 650 Td (EXPERIENCE) Tj ET
+BT /F1 10 Tf 50 634 Td (Lead Full-Stack Engineer | PayFlow UK \(Series B FinTech\) | London | 2022 - Present) Tj ET
+BT /F1 10 Tf 50 620 Td (- Architected real-time B2B SEPA & Faster Payments dashboard in Next.js, TypeScript, and Node.js.) Tj ET
+BT /F1 10 Tf 50 606 Td (- Scaled PostgreSQL + AWS ECS & Lambda microservices processing GBP 40M+ monthly volume.) Tj ET
+BT /F1 10 Tf 50 592 Td (- Integrated Stripe Connect and UK Open Banking APIs, reducing settlement latency by 42%.) Tj ET
+BT /F1 10 Tf 50 578 Td (- Led Terraform IaC and GitHub Actions CI/CD rollout across a team of 8 engineers.) Tj ET
+BT /F1 10 Tf 50 556 Td (Senior Software Engineer | ClearLedger FinTech | London | 2019 - 2022) Tj ET
+BT /F1 10 Tf 50 542 Td (- Built regulated B2B invoicing and reconciliation platform using React, Node.js, and GraphQL.) Tj ET
+BT /F1 10 Tf 50 528 Td (- Managed AWS RDS PostgreSQL clusters with 99.99% uptime and SOC2/FCA compliance.) Tj ET
+BT /F2 12 Tf 50 500 Td (CORE TECHNICAL SKILLS) Tj ET
+BT /F1 10 Tf 50 484 Td (Languages & Frameworks: TypeScript, JavaScript, React, Next.js, Node.js, GraphQL, REST APIs) Tj ET
+BT /F1 10 Tf 50 470 Td (Data & Cloud: PostgreSQL, Redis, AWS \(ECS, Lambda, RDS, S3\), Docker, Terraform, Stripe API) Tj ET
+BT /F2 12 Tf 50 442 Td (EDUCATION) Tj ET
+BT /F1 10 Tf 50 426 Td (BSc Computer Science \(First Class Honours\) - University of Manchester) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2354
+%%EOF

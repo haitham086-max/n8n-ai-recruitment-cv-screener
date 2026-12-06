@@ -1,0 +1,18 @@
+Role: Senior Full-Stack Engineer (FinTech)
+Location: London, UK (Hybrid - 2 days/week) or UK Remote
+Salary: £85,000 - £100,000 + Equity
+
+About the Role:
+We are partnering with a fast-growing Series B UK FinTech building real-time B2B payment infrastructure. They need a hands-on Senior Full-Stack Engineer to lead core product features from architecture to production.
+
+Must-Have Requirements:
+- 5+ years of commercial software engineering experience.
+- Strong production experience with TypeScript, React/Next.js, and Node.js.
+- Solid experience with PostgreSQL and REST/GraphQL APIs.
+- Hands-on experience deploying and scaling services on AWS (ECS, Lambda, RDS).
+- Proven track record working in FinTech, payments, or regulated B2B SaaS environments.
+- Based in the UK with right to work without sponsorship.
+
+Nice to Have:
+- Experience with Stripe, Adyen, or Open Banking APIs.
+- Familiarity with Docker, Terraform, and CI/CD pipelines.
